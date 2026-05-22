@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.4.550">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Andres Jose Urquijo Parra">
+
+<title>Taller Avanzado - Google Earth Engine</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="reporte_final_files/libs/clipboard/clipboard.min.js"></script>
+<script src="reporte_final_files/libs/quarto-html/quarto.js"></script>
+<script src="reporte_final_files/libs/quarto-html/popper.min.js"></script>
+<script src="reporte_final_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="reporte_final_files/libs/quarto-html/anchor.min.js"></script>
+<link href="reporte_final_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="reporte_final_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="reporte_final_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="reporte_final_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="reporte_final_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introducción" id="toc-introducción" class="nav-link active" data-scroll-target="#introducción">Introducción</a></li>
+  <li><a href="#objetivos" id="toc-objetivos" class="nav-link" data-scroll-target="#objetivos">Objetivos</a></li>
+  <li><a href="#metodología" id="toc-metodología" class="nav-link" data-scroll-target="#metodología">Metodología</a></li>
+  <li><a href="#arquitectura-cliente---servidor" id="toc-arquitectura-cliente---servidor" class="nav-link" data-scroll-target="#arquitectura-cliente---servidor">Arquitectura Cliente - Servidor</a></li>
+  <li><a href="#ejemplo-cliente---servidor" id="toc-ejemplo-cliente---servidor" class="nav-link" data-scroll-target="#ejemplo-cliente---servidor">Ejemplo Cliente - Servidor</a></li>
+  <li><a href="#sensores-remotos-utilizados" id="toc-sensores-remotos-utilizados" class="nav-link" data-scroll-target="#sensores-remotos-utilizados">Sensores Remotos Utilizados</a>
+  <ul class="collapse">
+  <li><a href="#landsat-9" id="toc-landsat-9" class="nav-link" data-scroll-target="#landsat-9">Landsat 9</a></li>
+  <li><a href="#sentinel-2" id="toc-sentinel-2" class="nav-link" data-scroll-target="#sentinel-2">Sentinel 2</a></li>
+  <li><a href="#sentinel-1" id="toc-sentinel-1" class="nav-link" data-scroll-target="#sentinel-1">Sentinel 1</a></li>
+  <li><a href="#modis" id="toc-modis" class="nav-link" data-scroll-target="#modis">MODIS</a></li>
+  <li><a href="#viirs" id="toc-viirs" class="nav-link" data-scroll-target="#viirs">VIIRS</a></li>
+  </ul></li>
+  <li><a href="#productos-derivados" id="toc-productos-derivados" class="nav-link" data-scroll-target="#productos-derivados">Productos Derivados</a></li>
+  <li><a href="#figura-ndvi" id="toc-figura-ndvi" class="nav-link" data-scroll-target="#figura-ndvi">Figura NDVI</a></li>
+  <li><a href="#figura-landsat" id="toc-figura-landsat" class="nav-link" data-scroll-target="#figura-landsat">Figura Landsat</a></li>
+  <li><a href="#figura-sentinel-2" id="toc-figura-sentinel-2" class="nav-link" data-scroll-target="#figura-sentinel-2">Figura Sentinel 2</a></li>
+  <li><a href="#figura-srtm" id="toc-figura-srtm" class="nav-link" data-scroll-target="#figura-srtm">Figura SRTM</a>
+  <ul class="collapse">
+  <li><a href="#srtm" id="toc-srtm" class="nav-link" data-scroll-target="#srtm">SRTM</a></li>
+  <li><a href="#chirps" id="toc-chirps" class="nav-link" data-scroll-target="#chirps">CHIRPS</a></li>
+  <li><a href="#open-buildings" id="toc-open-buildings" class="nav-link" data-scroll-target="#open-buildings">Open Buildings</a></li>
+  </ul></li>
+  <li><a href="#índice-ndvi" id="toc-índice-ndvi" class="nav-link" data-scroll-target="#índice-ndvi">Índice NDVI</a>
+  <ul class="collapse">
+  <li><a href="#interpretación" id="toc-interpretación" class="nav-link" data-scroll-target="#interpretación">Interpretación</a></li>
+  </ul></li>
+  <li><a href="#sensores-crudos-vs-productos-derivados" id="toc-sensores-crudos-vs-productos-derivados" class="nav-link" data-scroll-target="#sensores-crudos-vs-productos-derivados">Sensores Crudos vs Productos Derivados</a></li>
+  <li><a href="#funciones-de-google-earth-engine" id="toc-funciones-de-google-earth-engine" class="nav-link" data-scroll-target="#funciones-de-google-earth-engine">Funciones de Google Earth Engine</a>
+  <ul class="collapse">
+  <li><a href="#ee.geometry.point" id="toc-ee.geometry.point" class="nav-link" data-scroll-target="#ee.geometry.point">ee.Geometry.Point()</a></li>
+  <li><a href="#ee.featurecollection" id="toc-ee.featurecollection" class="nav-link" data-scroll-target="#ee.featurecollection">ee.FeatureCollection()</a></li>
+  <li><a href="#ee.imagecollection" id="toc-ee.imagecollection" class="nav-link" data-scroll-target="#ee.imagecollection">ee.ImageCollection()</a></li>
+  <li><a href="#ee.image" id="toc-ee.image" class="nav-link" data-scroll-target="#ee.image">ee.Image()</a></li>
+  <li><a href="#filterbounds" id="toc-filterbounds" class="nav-link" data-scroll-target="#filterbounds">.filterBounds()</a></li>
+  <li><a href="#filterdate" id="toc-filterdate" class="nav-link" data-scroll-target="#filterdate">.filterDate()</a></li>
+  <li><a href="#sort" id="toc-sort" class="nav-link" data-scroll-target="#sort">.sort()</a></li>
+  <li><a href="#first" id="toc-first" class="nav-link" data-scroll-target="#first">.first()</a></li>
+  <li><a href="#normalizeddifference" id="toc-normalizeddifference" class="nav-link" data-scroll-target="#normalizeddifference">.normalizedDifference()</a></li>
+  <li><a href="#getinfo" id="toc-getinfo" class="nav-link" data-scroll-target="#getinfo">.getInfo()</a></li>
+  <li><a href="#serialize" id="toc-serialize" class="nav-link" data-scroll-target="#serialize">.serialize()</a></li>
+  <li><a href="#reduceregion" id="toc-reduceregion" class="nav-link" data-scroll-target="#reduceregion">.reduceRegion()</a></li>
+  </ul></li>
+  <li><a href="#evidencias-de-integración-gis" id="toc-evidencias-de-integración-gis" class="nav-link" data-scroll-target="#evidencias-de-integración-gis">Evidencias de Integración GIS</a>
+  <ul class="collapse">
+  <li><a href="#qgis" id="toc-qgis" class="nav-link" data-scroll-target="#qgis">QGIS</a></li>
+  <li><a href="#arcgis-pro" id="toc-arcgis-pro" class="nav-link" data-scroll-target="#arcgis-pro">ArcGIS Pro</a></li>
+  </ul></li>
+  <li><a href="#archivos-generados" id="toc-archivos-generados" class="nav-link" data-scroll-target="#archivos-generados">Archivos Generados</a>
+  <ul class="collapse">
+  <li><a href="#mapas-html" id="toc-mapas-html" class="nav-link" data-scroll-target="#mapas-html">Mapas HTML</a></li>
+  <li><a href="#archivos-json" id="toc-archivos-json" class="nav-link" data-scroll-target="#archivos-json">Archivos JSON</a></li>
+  </ul></li>
+  <li><a href="#discusión" id="toc-discusión" class="nav-link" data-scroll-target="#discusión">Discusión</a></li>
+  <li><a href="#conclusiones" id="toc-conclusiones" class="nav-link" data-scroll-target="#conclusiones">Conclusiones</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="reporte_final.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Taller Avanzado - Google Earth Engine</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Andres Jose Urquijo Parra </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introducción" class="level1">
+<h1>Introducción</h1>
+<p>Google Earth Engine (GEE) es una plataforma de computación geoespacial en la nube desarrollada por Google para el análisis masivo de información satelital y geográfica.</p>
+<p>En este taller se desarrollaron ejercicios relacionados con sensores remotos, índices espectrales, visualización geoespacial y exportación de información utilizando Python, Folium y Quarto.</p>
+</section>
+<section id="objetivos" class="level1">
+<h1>Objetivos</h1>
+<ul>
+<li>Comprender la arquitectura cliente-servidor de Google Earth Engine.</li>
+<li>Explorar diferentes sensores remotos y productos derivados.</li>
+<li>Generar mapas interactivos mediante Folium.</li>
+<li>Exportar metadatos y objetos serializados en formato JSON.</li>
+<li>Integrar resultados con QGIS y ArcGIS Pro.</li>
+<li>Documentar procesos reproducibles utilizando Quarto.</li>
+</ul>
+</section>
+<section id="metodología" class="level1">
+<h1>Metodología</h1>
+<p>El desarrollo del taller se realizó utilizando:</p>
+<ul>
+<li>Docker</li>
+<li>VSCode</li>
+<li>Python</li>
+<li>Google Earth Engine</li>
+<li>Folium</li>
+<li>Quarto</li>
+<li>QGIS</li>
+<li>ArcGIS Pro</li>
+</ul>
+<p>El área principal de análisis correspondió a Bogotá D.C.</p>
+</section>
+<section id="arquitectura-cliente---servidor" class="level1">
+<h1>Arquitectura Cliente - Servidor</h1>
+<p>Google Earth Engine opera bajo una arquitectura distribuida. Cuando el usuario escribe código en Python o JavaScript, las operaciones espaciales no se ejecutan directamente en el computador local, sino en los servidores de Google.</p>
+<p>El cliente únicamente envía instrucciones de procesamiento, mientras que el servidor realiza cálculos sobre colecciones masivas de datos raster y vectoriales.</p>
+<p>La función <code>.serialize()</code> permite exportar el grafo computacional que representa las operaciones espaciales realizadas sobre un objeto.</p>
+</section>
+<section id="ejemplo-cliente---servidor" class="level1">
+<h1>Ejemplo Cliente - Servidor</h1>
+<div id="60ae3e78" class="cell" data-execution_count="1">
+<div class="cell-output cell-output-stdout">
+<pre><code>ee.Number({
+  "constantValue": 10
+})
+10</code></pre>
+</div>
+</div>
+</section>
+<section id="sensores-remotos-utilizados" class="level1">
+<h1>Sensores Remotos Utilizados</h1>
+<section id="landsat-9" class="level2">
+<h2 class="anchored" data-anchor-id="landsat-9">Landsat 9</h2>
+<p>Landsat 9 corresponde a una misión óptica utilizada ampliamente para monitoreo ambiental y análisis multitemporal.</p>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Característica</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Resolución espacial</td>
+<td>30 m</td>
+</tr>
+<tr class="even">
+<td>Resolución temporal</td>
+<td>16 días</td>
+</tr>
+<tr class="odd">
+<td>Resolución radiométrica</td>
+<td>16 bits</td>
+</tr>
+<tr class="even">
+<td>Tipo de sensor</td>
+<td>Óptico</td>
+</tr>
+<tr class="odd">
+<td>Aplicaciones</td>
+<td>Cobertura terrestre y cambio de uso</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sentinel-2" class="level2">
+<h2 class="anchored" data-anchor-id="sentinel-2">Sentinel 2</h2>
+<p>Sentinel-2 corresponde a un sensor óptico multiespectral de alta resolución espacial.</p>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Característica</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Resolución espacial</td>
+<td>10 m</td>
+</tr>
+<tr class="even">
+<td>Resolución temporal</td>
+<td>5 días</td>
+</tr>
+<tr class="odd">
+<td>Resolución radiométrica</td>
+<td>12 bits</td>
+</tr>
+<tr class="even">
+<td>Tipo de sensor</td>
+<td>Óptico</td>
+</tr>
+<tr class="odd">
+<td>Aplicaciones</td>
+<td>Vegetación y monitoreo ambiental</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sentinel-1" class="level2">
+<h2 class="anchored" data-anchor-id="sentinel-1">Sentinel 1</h2>
+<p>Sentinel-1 corresponde a un sensor radar SAR capaz de adquirir información incluso en presencia de nubosidad.</p>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Característica</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Resolución espacial</td>
+<td>10 m</td>
+</tr>
+<tr class="even">
+<td>Tipo de sensor</td>
+<td>Radar SAR</td>
+</tr>
+<tr class="odd">
+<td>Polarizaciones</td>
+<td>VV y VH</td>
+</tr>
+<tr class="even">
+<td>Aplicaciones</td>
+<td>Humedad e inundaciones</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="modis" class="level2">
+<h2 class="anchored" data-anchor-id="modis">MODIS</h2>
+<p>MODIS es un sensor de resolución moderada utilizado para monitoreo climático y ambiental.</p>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Característica</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Resolución espacial</td>
+<td>500 m</td>
+</tr>
+<tr class="even">
+<td>Resolución temporal</td>
+<td>Diaria</td>
+</tr>
+<tr class="odd">
+<td>Aplicaciones</td>
+<td>Clima y vegetación</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="viirs" class="level2">
+<h2 class="anchored" data-anchor-id="viirs">VIIRS</h2>
+<p>VIIRS es un sensor utilizado principalmente para monitoreo nocturno y análisis de luces urbanas.</p>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Característica</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Resolución espacial</td>
+<td>500 m</td>
+</tr>
+<tr class="even">
+<td>Aplicaciones</td>
+<td>Luces nocturnas y expansión urbana</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="productos-derivados" class="level1">
+<h1>Productos Derivados</h1>
+</section>
+<section id="figura-ndvi" class="level1">
+<h1>Figura NDVI</h1>
+<p><img src="figures/ndvi.png" class="img-fluid"></p>
+<p>Figura 1. Índice NDVI calculado a partir de Sentinel 2 para Bogotá D.C.</p>
+</section>
+<section id="figura-landsat" class="level1">
+<h1>Figura Landsat</h1>
+<p><img src="figures/landsat.png" class="img-fluid"></p>
+<p>Figura 2. Composición RGB Landsat 9.</p>
+</section>
+<section id="figura-sentinel-2" class="level1">
+<h1>Figura Sentinel 2</h1>
+<p><img src="figures/sentinel2.png" class="img-fluid"></p>
+<p>Figura 3. Composición RGB Sentinel 2.</p>
+</section>
+<section id="figura-srtm" class="level1">
+<h1>Figura SRTM</h1>
+<p><img src="figures/srtm.png" class="img-fluid"></p>
+<p>Figura 4. Modelo hillshade SRTM.</p>
+<section id="srtm" class="level2">
+<h2 class="anchored" data-anchor-id="srtm">SRTM</h2>
+<p>SRTM corresponde a un modelo digital de elevación generado mediante radar interferométrico.</p>
+</section>
+<section id="chirps" class="level2">
+<h2 class="anchored" data-anchor-id="chirps">CHIRPS</h2>
+<p>CHIRPS corresponde a un producto climático derivado de estaciones meteorológicas e imágenes satelitales.</p>
+</section>
+<section id="open-buildings" class="level2">
+<h2 class="anchored" data-anchor-id="open-buildings">Open Buildings</h2>
+<p>Google Open Buildings corresponde a una colección vectorial generada mediante inteligencia artificial.</p>
+</section>
+</section>
+<section id="índice-ndvi" class="level1">
+<h1>Índice NDVI</h1>
+<p>El NDVI es uno de los índices espectrales más utilizados para evaluar vigor vegetal.</p>
+<p><span class="math display">\[
+NDVI = \frac{NIR - Red}{NIR + Red}
+\]</span></p>
+<section id="interpretación" class="level2">
+<h2 class="anchored" data-anchor-id="interpretación">Interpretación</h2>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Valor</th>
+<th>Interpretación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Negativo</td>
+<td>Agua</td>
+</tr>
+<tr class="even">
+<td>Cercano a 0</td>
+<td>Suelo desnudo</td>
+</tr>
+<tr class="odd">
+<td>Alto</td>
+<td>Vegetación saludable</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="sensores-crudos-vs-productos-derivados" class="level1">
+<h1>Sensores Crudos vs Productos Derivados</h1>
+<p>La colección <code>COPERNICUS/S2_SR_HARMONIZED</code> corresponde a imágenes satelitales reales captadas por sensores ópticos.</p>
+<p>En contraste, productos como <code>WorldPop/GP/100m/pop</code> representan estimaciones derivadas mediante modelos estadísticos y algoritmos espaciales.</p>
+</section>
+<section id="funciones-de-google-earth-engine" class="level1">
+<h1>Funciones de Google Earth Engine</h1>
+<section id="ee.geometry.point" class="level2">
+<h2 class="anchored" data-anchor-id="ee.geometry.point">ee.Geometry.Point()</h2>
+<p>Permite crear una geometría puntual utilizando coordenadas geográficas.</p>
+</section>
+<section id="ee.featurecollection" class="level2">
+<h2 class="anchored" data-anchor-id="ee.featurecollection">ee.FeatureCollection()</h2>
+<p>Carga colecciones vectoriales.</p>
+</section>
+<section id="ee.imagecollection" class="level2">
+<h2 class="anchored" data-anchor-id="ee.imagecollection">ee.ImageCollection()</h2>
+<p>Carga colecciones raster multitemporales.</p>
+</section>
+<section id="ee.image" class="level2">
+<h2 class="anchored" data-anchor-id="ee.image">ee.Image()</h2>
+<p>Representa una imagen raster individual.</p>
+</section>
+<section id="filterbounds" class="level2">
+<h2 class="anchored" data-anchor-id="filterbounds">.filterBounds()</h2>
+<p>Filtra elementos espaciales.</p>
+</section>
+<section id="filterdate" class="level2">
+<h2 class="anchored" data-anchor-id="filterdate">.filterDate()</h2>
+<p>Filtra colecciones temporales.</p>
+</section>
+<section id="sort" class="level2">
+<h2 class="anchored" data-anchor-id="sort">.sort()</h2>
+<p>Ordena una colección.</p>
+</section>
+<section id="first" class="level2">
+<h2 class="anchored" data-anchor-id="first">.first()</h2>
+<p>Selecciona el primer elemento.</p>
+</section>
+<section id="normalizeddifference" class="level2">
+<h2 class="anchored" data-anchor-id="normalizeddifference">.normalizedDifference()</h2>
+<p>Calcula índices espectrales como NDVI.</p>
+</section>
+<section id="getinfo" class="level2">
+<h2 class="anchored" data-anchor-id="getinfo">.getInfo()</h2>
+<p>Transfiere resultados desde el servidor al cliente.</p>
+</section>
+<section id="serialize" class="level2">
+<h2 class="anchored" data-anchor-id="serialize">.serialize()</h2>
+<p>Exporta el grafo computacional asociado a un objeto.</p>
+</section>
+<section id="reduceregion" class="level2">
+<h2 class="anchored" data-anchor-id="reduceregion">.reduceRegion()</h2>
+<p>Calcula estadísticas espaciales.</p>
+</section>
+</section>
+<section id="evidencias-de-integración-gis" class="level1">
+<h1>Evidencias de Integración GIS</h1>
+<section id="qgis" class="level2">
+<h2 class="anchored" data-anchor-id="qgis">QGIS</h2>
+<p><img src="images/paste-2.png" class="img-fluid">Inserte aquí las capturas correspondientes a:</p>
+</section>
+<section id="arcgis-pro" class="level2">
+<h2 class="anchored" data-anchor-id="arcgis-pro">ArcGIS Pro</h2>
+<p><img src="images/paste-1.png" class="img-fluid"></p>
+</section>
+</section>
+<section id="archivos-generados" class="level1">
+<h1>Archivos Generados</h1>
+<section id="mapas-html" class="level2">
+<h2 class="anchored" data-anchor-id="mapas-html">Mapas HTML</h2>
+<ul>
+<li>mapas/map_landsat.html</li>
+<li>mapas/map_sentinel2.html</li>
+<li>mapas/map_ndvi.html</li>
+<li>mapas/map_srtm.html</li>
+</ul>
+</section>
+<section id="archivos-json" class="level2">
+<h2 class="anchored" data-anchor-id="archivos-json">Archivos JSON</h2>
+<ul>
+<li>data/landsat_metadata.json</li>
+<li>data/landsat_serialized.json</li>
+<li>data/sentinel1_serialized.json</li>
+<li>data/sentinel2_serialized.json</li>
+<li>data/ndvi_serialized.json</li>
+<li>data/modis_serialized.json</li>
+<li>data/viirs_serialized.json</li>
+<li>data/srtm_serialized.json</li>
+<li>data/chirps_serialized.json</li>
+<li>data/buildings_serialized.json</li>
+<li>data/urbano_serialized.json</li>
+</ul>
+</section>
+</section>
+<section id="discusión" class="level1">
+<h1>Discusión</h1>
+<p>Google Earth Engine permite desarrollar análisis geoespaciales reproducibles y escalables mediante infraestructura en la nube.</p>
+<p>La integración con Python y Quarto facilita la automatización de procesos y la documentación técnica de flujos de trabajo espaciales.</p>
+</section>
+<section id="conclusiones" class="level1">
+<h1>Conclusiones</h1>
+<p>Google Earth Engine constituye una herramienta robusta para el análisis geoespacial moderno y el procesamiento masivo de imágenes satelitales.</p>
+<p>La arquitectura cliente-servidor permite ejecutar operaciones complejas sobre grandes volúmenes de datos sin depender de la capacidad computacional local.</p>
+<p>La integración con Python, Folium y Quarto facilita la construcción de flujos reproducibles compatibles con entornos SIG profesionales.</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

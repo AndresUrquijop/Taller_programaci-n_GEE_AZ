@@ -1,0 +1,9 @@
+Dataset,Tipo
+Landsat 9,Óptico
+Sentinel 2,Óptico
+Sentinel 1,Radar
+MODIS,Óptico
+VIIRS,Nocturno
+SRTM,DEM
+CHIRPS,Precipitación
+Open Buildings,Vectorial

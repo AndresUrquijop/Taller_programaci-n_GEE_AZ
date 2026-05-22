@@ -1,0 +1,281 @@
+---
+title: "Taller Avanzado - Google Earth Engine"
+author: "Andres Jose Urquijo Parra"
+format:
+  html:
+    toc: true
+    theme: cosmo
+  pdf:
+    toc: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+# Introducción
+
+Google Earth Engine (GEE) es una plataforma de computación geoespacial en la nube desarrollada por Google para el análisis masivo de información satelital y geográfica.
+
+En este taller se desarrollaron ejercicios relacionados con sensores remotos, índices espectrales, visualización geoespacial y exportación de información utilizando Python, Folium y Quarto.
+
+# Objetivos
+
+-   Comprender la arquitectura cliente-servidor de Google Earth Engine.
+-   Explorar diferentes sensores remotos y productos derivados.
+-   Generar mapas interactivos mediante Folium.
+-   Exportar metadatos y objetos serializados en formato JSON.
+-   Integrar resultados con QGIS y ArcGIS Pro.
+-   Documentar procesos reproducibles utilizando Quarto.
+
+# Metodología
+
+El desarrollo del taller se realizó utilizando:
+
+-   Docker
+-   VSCode
+-   Python
+-   Google Earth Engine
+-   Folium
+-   Quarto
+-   QGIS
+-   ArcGIS Pro
+
+El área principal de análisis correspondió a Bogotá D.C.
+
+# Arquitectura Cliente - Servidor
+
+Google Earth Engine opera bajo una arquitectura distribuida. Cuando el usuario escribe código en Python o JavaScript, las operaciones espaciales no se ejecutan directamente en el computador local, sino en los servidores de Google.
+
+El cliente únicamente envía instrucciones de procesamiento, mientras que el servidor realiza cálculos sobre colecciones masivas de datos raster y vectoriales.
+
+La función `.serialize()` permite exportar el grafo computacional que representa las operaciones espaciales realizadas sobre un objeto.
+
+# Ejemplo Cliente - Servidor
+
+```{python}
+import ee
+
+ee.Initialize()
+
+numero_servidor = ee.Number(10)
+
+print(numero_servidor)
+
+numero_cliente = numero_servidor.getInfo()
+
+print(numero_cliente)
+```
+
+# Sensores Remotos Utilizados
+
+## Landsat 9
+
+Landsat 9 corresponde a una misión óptica utilizada ampliamente para monitoreo ambiental y análisis multitemporal.
+
+| Característica          | Valor                               |
+|-------------------------|-------------------------------------|
+| Resolución espacial     | 30 m                                |
+| Resolución temporal     | 16 días                             |
+| Resolución radiométrica | 16 bits                             |
+| Tipo de sensor          | Óptico                              |
+| Aplicaciones            | Cobertura terrestre y cambio de uso |
+
+## Sentinel 2
+
+Sentinel-2 corresponde a un sensor óptico multiespectral de alta resolución espacial.
+
+| Característica          | Valor                            |
+|-------------------------|----------------------------------|
+| Resolución espacial     | 10 m                             |
+| Resolución temporal     | 5 días                           |
+| Resolución radiométrica | 12 bits                          |
+| Tipo de sensor          | Óptico                           |
+| Aplicaciones            | Vegetación y monitoreo ambiental |
+
+## Sentinel 1
+
+Sentinel-1 corresponde a un sensor radar SAR capaz de adquirir información incluso en presencia de nubosidad.
+
+| Característica      | Valor                  |
+|---------------------|------------------------|
+| Resolución espacial | 10 m                   |
+| Tipo de sensor      | Radar SAR              |
+| Polarizaciones      | VV y VH                |
+| Aplicaciones        | Humedad e inundaciones |
+
+## MODIS
+
+MODIS es un sensor de resolución moderada utilizado para monitoreo climático y ambiental.
+
+| Característica      | Valor              |
+|---------------------|--------------------|
+| Resolución espacial | 500 m              |
+| Resolución temporal | Diaria             |
+| Aplicaciones        | Clima y vegetación |
+
+## VIIRS
+
+VIIRS es un sensor utilizado principalmente para monitoreo nocturno y análisis de luces urbanas.
+
+| Característica      | Valor                              |
+|---------------------|------------------------------------|
+| Resolución espacial | 500 m                              |
+| Aplicaciones        | Luces nocturnas y expansión urbana |
+
+# Productos Derivados
+
+# Figura NDVI
+
+![](figures/ndvi.png)
+
+Figura 1. Índice NDVI calculado a partir de Sentinel 2 para Bogotá D.C.
+
+# Figura Landsat
+
+![](figures/landsat.png)
+
+Figura 2. Composición RGB Landsat 9.
+
+# Figura Sentinel 2
+
+![](figures/sentinel2.png)
+
+Figura 3. Composición RGB Sentinel 2.
+
+# Figura SRTM
+
+![](figures/srtm.png)
+
+Figura 4. Modelo hillshade SRTM.
+
+## SRTM
+
+SRTM corresponde a un modelo digital de elevación generado mediante radar interferométrico.
+
+## CHIRPS
+
+CHIRPS corresponde a un producto climático derivado de estaciones meteorológicas e imágenes satelitales.
+
+## Open Buildings
+
+Google Open Buildings corresponde a una colección vectorial generada mediante inteligencia artificial.
+
+# Índice NDVI
+
+El NDVI es uno de los índices espectrales más utilizados para evaluar vigor vegetal.
+
+$$
+NDVI = \frac{NIR - Red}{NIR + Red}
+$$
+
+## Interpretación
+
+| Valor       | Interpretación       |
+|-------------|----------------------|
+| Negativo    | Agua                 |
+| Cercano a 0 | Suelo desnudo        |
+| Alto        | Vegetación saludable |
+
+# Sensores Crudos vs Productos Derivados
+
+La colección `COPERNICUS/S2_SR_HARMONIZED` corresponde a imágenes satelitales reales captadas por sensores ópticos.
+
+En contraste, productos como `WorldPop/GP/100m/pop` representan estimaciones derivadas mediante modelos estadísticos y algoritmos espaciales.
+
+# Funciones de Google Earth Engine
+
+## ee.Geometry.Point()
+
+Permite crear una geometría puntual utilizando coordenadas geográficas.
+
+## ee.FeatureCollection()
+
+Carga colecciones vectoriales.
+
+## ee.ImageCollection()
+
+Carga colecciones raster multitemporales.
+
+## ee.Image()
+
+Representa una imagen raster individual.
+
+## .filterBounds()
+
+Filtra elementos espaciales.
+
+## .filterDate()
+
+Filtra colecciones temporales.
+
+## .sort()
+
+Ordena una colección.
+
+## .first()
+
+Selecciona el primer elemento.
+
+## .normalizedDifference()
+
+Calcula índices espectrales como NDVI.
+
+## .getInfo()
+
+Transfiere resultados desde el servidor al cliente.
+
+## .serialize()
+
+Exporta el grafo computacional asociado a un objeto.
+
+## .reduceRegion()
+
+Calcula estadísticas espaciales.
+
+# Evidencias de Integración GIS
+
+## QGIS
+
+![](images/paste-2.png)Inserte aquí las capturas correspondientes a:
+
+## ArcGIS Pro
+
+![](images/paste-1.png)
+
+# Archivos Generados
+
+## Mapas HTML
+
+-   mapas/map_landsat.html
+-   mapas/map_sentinel2.html
+-   mapas/map_ndvi.html
+-   mapas/map_srtm.html
+
+## Archivos JSON
+
+-   data/landsat_metadata.json
+-   data/landsat_serialized.json
+-   data/sentinel1_serialized.json
+-   data/sentinel2_serialized.json
+-   data/ndvi_serialized.json
+-   data/modis_serialized.json
+-   data/viirs_serialized.json
+-   data/srtm_serialized.json
+-   data/chirps_serialized.json
+-   data/buildings_serialized.json
+-   data/urbano_serialized.json
+
+# Discusión
+
+Google Earth Engine permite desarrollar análisis geoespaciales reproducibles y escalables mediante infraestructura en la nube.
+
+La integración con Python y Quarto facilita la automatización de procesos y la documentación técnica de flujos de trabajo espaciales.
+
+# Conclusiones
+
+Google Earth Engine constituye una herramienta robusta para el análisis geoespacial moderno y el procesamiento masivo de imágenes satelitales.
+
+La arquitectura cliente-servidor permite ejecutar operaciones complejas sobre grandes volúmenes de datos sin depender de la capacidad computacional local.
+
+La integración con Python, Folium y Quarto facilita la construcción de flujos reproducibles compatibles con entornos SIG profesionales.
